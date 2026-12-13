@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="556" viewBox="0 0 760 556" role="img" aria-labelledby="t d">
+<title id="t">OpenCode Fusion v0.1 (alpha) · API savings</title>
+<desc id="d">API-equivalent cost per task. Solo Fable 5.2 (high) $11.38. Fusion v0.1 (alpha) with Opus 5.5 (medium) $9.93 ($4.31 Fable + $5.61 Opus), −12.8%. Fusion v0.1 (alpha) with DeepSeek v4.1 Flash (max) on Venice $4.89 ($4.39 Fable + $0.50 DeepSeek), −57.1%.</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif}
+.mono,.t-val,.t-tick,.callout text,.pill text,.kicker,.foot{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;font-variant-numeric:tabular-nums}
+.card{fill:#080808;stroke:rgba(255,255,255,0.11);stroke-width:1}
+.kicker{font-size:11px;fill:#8b8b8b;letter-spacing:.02em}
+.title{font-size:20px;font-weight:600;fill:#f2f2f2;letter-spacing:-.02em}
+.subtitle{font-size:13px;fill:#8b8b8b}
+.legend{font-size:12.5px;fill:#8b8b8b}
+.legend tspan.b{fill:#f2f2f2;font-weight:500}
+.subhead{font-size:13px;fill:#8b8b8b}
+.t-label{font-size:13.5px;font-weight:500;fill:#f2f2f2}
+.t-sub{font-size:12px;fill:#8b8b8b}
+.t-val{font-size:13px;font-weight:500;fill:#f2f2f2}
+.t-tick{font-size:10.5px;fill:#5c5c5c}
+.grid{stroke:rgba(255,255,255,0.09);stroke-width:1;shape-rendering:crispEdges}
+.base{stroke:rgba(255,255,255,0.17);stroke-width:1;shape-rendering:crispEdges}
+.seg--fable,.sw--fable{fill:#e8692a}
+.seg--opus,.sw--opus{fill:#3a8ff0}
+.seg--deepseek,.sw--deepseek{fill:#00a888}
+.seg--neutral,.sw--neutral{fill:#7d7d7d}
+.hatch-line{stroke:#080808;stroke-width:2.2}
+.saved-fill{fill:#080808;opacity:.35}
+.callout rect{fill:#080808;stroke:rgba(255,255,255,0.17);stroke-width:1}
+.callout text{font-size:11px;font-weight:500;fill:#f2f2f2}
+.pill rect{fill:rgba(255,255,255,0.04);stroke:rgba(255,255,255,0.09);stroke-width:1}
+.pill text{font-size:11.5px;fill:#8b8b8b}
+.pill tspan.v{fill:#f2f2f2;font-weight:600}
+.pill tspan.d{fill:#c9c9c9}
+.rule{stroke:rgba(255,255,255,0.09);stroke-width:1;shape-rendering:crispEdges}
+.foot{font-size:10.5px;fill:#5c5c5c}
+</style>
+<rect class="card" x="0.5" y="0.5" width="759" height="555" rx="14"/>
+<text class="kicker" x="32" y="40">opencode fusion v0.1 (alpha) · benchmark</text><text class="title" x="32" y="70">API savings</text><text class="subtitle" x="32" y="92">API-equivalent cost per task, USD · same Fable 5.2 (high) lead in all three runs</text><rect class="sw--fable" x="32" y="112.5" width="10" height="10" rx="3"/><text class="legend" x="49" y="122"><tspan class="b">Fable 5.2</tspan> high · lead</text><rect class="sw--opus" x="209" y="112.5" width="10" height="10" rx="3"/><text class="legend" x="226" y="122"><tspan class="b">Opus 5.5</tspan> medium · sidekick</text><rect class="sw--deepseek" x="419" y="112.5" width="10" height="10" rx="3"/><text class="legend" x="436" y="122"><tspan class="b">DeepSeek v4.1 Flash</tspan> max · sidekick</text><g transform="translate(32,162)"><defs><pattern id="hatch-api-dark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="5"/></pattern></defs><line class="base" x1="0.5" x2="0.5" y1="36" y2="64"/><line class="base" x1="0.5" x2="0.5" y1="112" y2="140"/><line class="base" x1="0.5" x2="0.5" y1="188" y2="214"/><text class="t-tick" x="0.5" y="230" text-anchor="start">$0</text><line class="grid" x1="158.5" x2="158.5" y1="36" y2="64"/><line class="grid" x1="158.5" x2="158.5" y1="112" y2="140"/><line class="grid" x1="158.5" x2="158.5" y1="188" y2="214"/><text class="t-tick" x="158.5" y="230" text-anchor="middle">$3</text><line class="grid" x1="315.5" x2="315.5" y1="36" y2="64"/><line class="grid" x1="315.5" x2="315.5" y1="112" y2="140"/><line class="grid" x1="315.5" x2="315.5" y1="188" y2="214"/><text class="t-tick" x="315.5" y="230" text-anchor="middle">$6</text><line class="grid" x1="473.5" x2="473.5" y1="36" y2="64"/><line class="grid" x1="473.5" x2="473.5" y1="112" y2="140"/><line class="grid" x1="473.5" x2="473.5" y1="188" y2="214"/><text class="t-tick" x="473.5" y="230" text-anchor="middle">$9</text><line class="grid" x1="630.5" x2="630.5" y1="36" y2="64"/><line class="grid" x1="630.5" x2="630.5" y1="112" y2="140"/><line class="grid" x1="630.5" x2="630.5" y1="188" y2="214"/><text class="t-tick" x="630.5" y="230" text-anchor="middle">$12</text><text class="t-label" x="0" y="15">Solo Fable 5.2 (high)</text><text class="t-sub" x="0" y="32">$11.38 Fable · 56 reqs · 97.55% cache hit</text><path class="seg seg--fable" data-k="0-0" d="M0,42h593.5a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-593.5z"/><text class="t-val" x="606.5" y="54.5">$11.38</text><text class="t-label" x="0" y="91">Fusion v0.1 (alpha) + Opus</text><text class="t-sub" x="0" y="108">Opus 5.5 (medium) · $4.31 Fable + $5.61 Opus</text><path class="seg seg--fable" data-k="1-0" d="M0,118h225.3v16h-225.3z"/><path class="seg seg--opus" data-k="1-1" d="M227.3,118h289.5a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-289.5z"/><text class="t-val" x="529.8" y="130.5">$9.93</text><text class="t-label" x="0" y="167">Fusion v0.1 (alpha) + DeepSeek</text><text class="t-sub" x="0" y="184">v4.1 Flash (max) on Venice · $4.39 Fable + $0.50</text><path class="seg seg--fable" data-k="2-0" d="M0,194h229.5v16h-229.5z"/><path class="seg seg--deepseek" data-k="2-1" d="M231.5,194h21.3a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-21.3z"/><text class="t-val" x="265.7" y="206.5">$4.89</text><g class="seg" data-k="0-0"><path class="saved-fill" d="M256.7,42h336.7a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-336.7z"/><path d="M256.7,42h336.7a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-336.7z" fill="url(#hatch-api-dark)"/></g><g class="callout" aria-hidden="true"><rect x="379.1" y="40.5" width="96" height="19" rx="9.5"/><text x="427.1" y="53.8" text-anchor="middle">−57.1% total</text></g></g><g class="pill"><rect x="32" y="420" width="327" height="28" rx="14"/><text x="44" y="438" xml:space="preserve"><tspan class="v">−57.1%</tspan>  total API, DeepSeek  <tspan class="d">$11.38 → $4.89</tspan></text></g><g class="pill"><rect x="367" y="420" width="278" height="28" rx="14"/><text x="379" y="438" xml:space="preserve"><tspan class="v">2.33×</tspan>  cheaper per task  <tspan class="d">saves $6.50</tspan></text></g><g class="pill"><rect x="32" y="456" width="299" height="28" rx="14"/><text x="44" y="474" xml:space="preserve"><tspan class="v">−12.8%</tspan>  total API, Opus  <tspan class="d">$11.38 → $9.93</tspan></text></g><g class="pill"><rect x="339" y="456" width="306" height="28" rx="14"/><text x="351" y="474" xml:space="preserve"><tspan class="v">2.64×</tspan>  Fable cap headroom  <tspan class="d">15 vs 56 reqs</tspan></text></g><line class="rule" x1="32" x2="728" y1="508.5" y2="508.5"/><text class="foot" x="32" y="530">postiz-rs @ 2b2d5ded · 24/25 checks on every run · one run each</text><text class="foot" x="728" y="530" text-anchor="end">github.com/Krieg2065/opencode-fusion</text>
+</svg>

@@ -23,9 +23,17 @@ Evaluated on the same end-to-end production task — opt-in keyset pagination & 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-v01-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-v01-light.svg" />
-    <img alt="OpenCode Fusion v0.1 alpha 3-way benchmark comparing API and subsidized plan savings" src="./assets/benchmark-v01-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-api-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-api-light.svg" />
+    <img alt="OpenCode Fusion v0.1 alpha 3-way API savings benchmark: Solo Fable $11.38 vs Fusion + Opus $9.93 vs Fusion + DeepSeek v4.1 Flash Max $4.89 (-57.1%)" src="./assets/benchmark-api-dark.svg" width="100%" />
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-sub-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-sub-light.svg" />
+    <img alt="OpenCode Fusion v0.1 alpha 3-way subsidized plan savings benchmark: Claude Ultra Plan + OpenCode Go 10x (-50.4%, 2.02x throughput)" src="./assets/benchmark-sub-dark.svg" width="100%" />
   </picture>
 </p>
 
