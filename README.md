@@ -8,7 +8,8 @@ Keep your frontier lead focused on architecture, invariants, and hard logic — 
 
 [![Version](https://img.shields.io/badge/version-v0.1.0--alpha-6366f1?style=flat-square)](https://github.com/Krieg2065/opencode-fusion)
 [![OpenCode](https://img.shields.io/badge/OpenCode-2.2.7-18181b?style=flat-square)](https://opencode.ai)
-[![Node](https://img.shields.io/badge/Node-22%2B-10b981?style=flat-square)](https://nodejs.org)
+[![T3 Code](https://img.shields.io/badge/T3_Code-Compatible-059669?style=flat-square)](#t3-code-compatibility)
+[![Node](https://img.shields.io/badge/Node-22%2B-0284c7?style=flat-square)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](LICENSE)
 [![X](https://img.shields.io/badge/%40elsherbin__-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/elsherbin_)
 
@@ -18,32 +19,36 @@ Keep your frontier lead focused on architecture, invariants, and hard logic — 
 
 ## Benchmarks (`v0.1` alpha)
 
-Evaluated on a real end-to-end production task — opt-in keyset pagination & filtering across SQLite, REST API, MCP, CLI, and docs on Rustiz — scored against **25 independent acceptance checks**.
+Evaluated on the same end-to-end production task — opt-in keyset pagination & filtering across SQLite, REST API, MCP, CLI, and docs on Rustiz — scored against **25 independent acceptance checks** with the same **Fable 5.2 (high)** lead across all three runs.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-v01-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-v01-light.svg" />
-    <img alt="OpenCode Fusion v0.1 alpha benchmark comparing API and Claude Ultra Plan subscription savings" src="./assets/benchmark-v01-dark.svg" width="100%" />
+    <img alt="OpenCode Fusion v0.1 alpha 3-way benchmark comparing API and subsidized plan savings" src="./assets/benchmark-v01-dark.svg" width="100%" />
   </picture>
 </p>
 
-| Metric | Solo Fable 5.2 (high) | Fusion `v0.1` (alpha) | Delta |
+| Metric | Solo Fable 5.2 (high) | Fusion `v0.1` + **Opus 5.5 (med)** | Fusion `v0.1` + **DeepSeek v4.1 Flash (max)** |
 | --- | ---: | ---: | ---: |
-| **Fable API-equivalent cost** | `$11.38` | **`$4.31`** | **`-62.1%`** (`2.64×` cap headroom) |
-| **Opus sidekick API-equivalent cost** | `$0.00` | `$5.61` | Warm persistent session |
-| **Combined API-equivalent cost** | `$11.38` | **`$9.93`** | **`-12.8%`** |
-| **Claude Ultra Plan cost / task** | `$0.455` | **`$0.275`** (`$0.173` + `$0.102`) | **`-39.7%`** (`-$0.181` / task) |
-| **Tasks per `$200` Claude Ultra Plan** | `~439` | **`~728`** | **`1.66×`** throughput |
-| **Lead model requests** | `56` | **`15`** | **`-73.2%`** |
-| **Acceptance checks** | `24 / 25` | **`24 / 25`** | Exact quality parity |
-| **Wall time** | `23m 48s` | **`23m 26s`** | `-22s` |
-| **Cache invalidations** | `0` | **`0`** (`97.14%` sidekick hit) | Prefix preserved |
+| **Fable API-equivalent cost** | `$11.38` | **`$4.31`** (`-62.1%`) | **`$4.39`** (`-61.5%`) |
+| **Sidekick API-equivalent cost** | `—` | `$5.61` *(Opus 5.5 med)* | **`$0.50`** *(Venice API)* |
+| **Combined API-equivalent cost** | `$11.38` | **`$9.93`** (`-12.8%`) | **`$4.89`** (**`-57.1%`**) |
+| **Subsidized plan cost / task** | `$0.455` *(Ultra 25×)* | **`$0.275`** *(Ultra 25× / 55× · **`-39.7%`**)* | **`$0.226`** *(Ultra 25× + Go 10× · **`-50.4%`**)* |
+| **Tasks per `$200` quota** | `~439` | **`~728`** (`1.66×`) | **`~886`** (**`2.02×`**) |
+| **Lead model requests** | `56` | **`15`** (`-73.2%`) | **`15`** (`-73.2%`) |
+| **Sidekick requests & cache hit** | `—` | `54` reqs · `97.14%` hit | `147` reqs · **`98.77%`** hit |
+| **Acceptance checks** | `24 / 25` | **`24 / 25`** *(parity)* | **`24 / 25`** *(parity)* |
+| **Wall time** | `23m 48s` | **`23m 26s`** (`-22s`) | `37m 04s` |
+| **Cache invalidations** | `0` | **`0`** | **`0`** |
+
+- **Want raw API savings or maximum subsidized throughput?** Pair Fable with **DeepSeek v4.1 Flash Max** (Venice API / OpenCode Go): **`-57.1%` total API cost** (`$11.38 → $4.89`) and **`-50.4%` subsidized cost** (`2.02×` tasks per `$200` on Claude Ultra + OpenCode Go 10×) at exact `24/25` quality parity.
+- **Want zero extra latency on a single Claude Ultra Plan?** Pair Fable with **Opus 5.5 Medium**: **`-39.7%` subscription cost** (`1.66×` tasks per `$200`) and **`22s` faster** than Solo (`23m 26s`).
 
 <details>
 <summary><strong>Lead spend breakdown & benchmark methodology</strong></summary>
 
-#### Where the `$4.31` Fable lead budget went
+#### Where the Fable lead budget went (Opus pairing, `$4.31`)
 | Phase | Lead Spend | Share |
 | --- | ---: | ---: |
 | Core DB, cursor crypto & wiring | `$1.39` | `32%` |
@@ -56,10 +61,23 @@ Evaluated on a real end-to-end production task — opt-in keyset pagination & fi
 - **API reference rates** (USD / 1M tokens — fresh / 1h cache write / cache read / output):
   - Fable 5.2 (high): `$8 / $16 / $0.20 / $40`
   - Opus 5.5 (medium): `$4 / $8 / $0.20 / $20`
-- **Claude Ultra Plan effective cost model:** Fable is subsidized ~**25×** off API pricing (`API ÷ 25`) while Opus is subsidized ~**55×** off API pricing (`API ÷ 55`). Every `$1` of Fable API burns ~`2.2×` as much subscription quota as `$1` of Opus API.
-- **Quality highlights:** Fusion `v0.1` matched Solo at `24/25` checks (both hit the same ambiguous inverted-date edge case), delivered HMAC-SHA256 + KDF cursors, 3 partial SQLite indexes verified via `EXPLAIN QUERY PLAN`, 182 passing focused tests, and 0 clippy warnings.
+  - DeepSeek v4.1 Flash Max (Venice API): `$0.30 / $0.30 / $0.0075 / $1.20`
+- **Subsidized plan model:**
+  - **Claude Ultra Plan:** Fable ~**25×** off API (`API ÷ 25`), Opus ~**55×** off API (`API ÷ 55`).
+  - **OpenCode Go:** DeepSeek v4.1 Flash ~**10×** off API (`$0.501 ÷ 10 = $0.050` / task).
+- **Quality highlights:** All three runs scored `24/25` (hitting the exact same ambiguous inverted-date edge case). Both Fusion runs delivered HMAC-SHA256 + KDF cursors, 3 partial SQLite indexes verified via `EXPLAIN QUERY PLAN`, full DB/REST/MCP/CLI test suites, and 0 clippy warnings.
 
 </details>
+
+---
+
+## T3 Code Compatibility
+
+**OpenCode Fusion is fully compatible with [T3 Code](https://t3.codes) and does not conflict with T3's orchestration tools.**
+
+- **Zero orchestration conflict:** When Fusion detects T3 Code's `## T3 Code orchestration` prompt block, it automatically injects a concise boundary note clarifying that Fusion's native `subagent` sidekick is an internal token-efficiency layer — completely separate from (and exempt from) T3's `delegate_task`, `t3_thread_launch`, `run_in_background: false`, fresh-delegate, and child-agent limits.
+- **Scoped `Build` integration:** Because T3 Code drives OpenCode's `Build` agent directly, Fusion supports `buildMarker` scoped activation (requires `mode: "subscription"` + explicit `root` + a unique ≥ 12-char marker) so it activates cleanly on matching sessions without replacing `Build` or interfering with unrelated threads.
+- **Proven in live T3 Code worktrees:** Both `v0.1` benchmarks above ran inside isolated T3 Code worktree threads with T3 orchestration active — `0` tool conflicts and `0` prompt-cache invalidations.
 
 ---
 
@@ -69,11 +87,10 @@ Naive multi-agent setups often cost **more** than a single frontier model: spawn
 
 **OpenCode Fusion** fixes this at the harness layer:
 
-- **One warm, persistent sidekick** — Instead of disposable cold workers, Fusion pins and reuses a single sidekick session across exploration, routine wiring, test generation, and verification loops (`97.14%` cache hit rate, `0` invalidations).
+- **One warm, persistent sidekick** — Instead of disposable cold workers, Fusion pins and reuses a single sidekick session across exploration, routine wiring, test generation, and verification loops (`97%–99%` cache hit rate, `0` invalidations).
 - **Compaction-window tool freezing (`WindowTools`)** — Active tool names and ordering are frozen per compaction window so late-discovered tools never churn or invalidate a warm prompt prefix mid-turn; the snapshot resets cleanly only after compaction.
 - **Structured handoffs & pre-delivery receipts** — Exploration dispatches return verbatim edit-site excerpts so the lead doesn't re-read files unnecessarily, and implementation/test dispatches run build, test, and lint loops before returning a structured completion receipt.
-- **Subscription-aware economics** — Designed for real developer plans (like Claude Ultra) where lead model quota is far scarcer than sidekick quota — preserving frontier reasoning for architecture and invariants while shifting high-token volume to the warm sidekick.
-- **Zero-bloat, opt-in plugin** — Runs as an isolated standalone OpenCode profile without touching your global OpenCode settings.
+- **Subscription & cross-provider ready** — Mix any OpenCode providers (e.g. Claude Agent lead + Opus sidekick, or Claude Agent lead + Venice / OpenCode Go DeepSeek sidekick) without touching your global OpenCode settings.
 
 ---
 
@@ -81,11 +98,11 @@ Naive multi-agent setups often cost **more** than a single frontier model: spawn
 
 ```mermaid
 flowchart LR
-    U[User Request] --> L["Lead Agent (e.g. Fable medium)<br/>Architecture · Invariants · Hard Logic · Final Review"]
+    U[User Request] --> L["Lead Agent (e.g. Fable 5.2)<br/>Architecture · Invariants · Hard Logic · Final Review"]
     L -->|Stable Prefix + WindowTools| PC[(1h Prompt Cache)]
-    L -->|"subagent (foreground or background)<br/>Structured Brief"| P[Fusion Plugin Gate & Session Pinner]
-    P -->|"Pins model + reuses child session<br/>Serializes dispatches · Blocks nesting"| S["Warm Sidekick (e.g. Opus medium)<br/>Exploration · Routine Wiring · Tests · Docs · Lint/Build"]
-    S -->|Persistent Context| SC[(97%+ Warm Cache)]
+    L -->|"subagent (foreground or background)<br/>Structured Brief"| P["Fusion Plugin Gate & Session Pinner<br/>T3 Code Orchestration-Safe"]
+    P -->|"Pins model + reuses child session<br/>Serializes dispatches · Blocks nesting"| S["Warm Sidekick (Opus 5.5 or DeepSeek v4.1 Max)<br/>Exploration · Routine Wiring · Tests · Docs · Lint/Build"]
+    S -->|Persistent Context| SC[(97–99% Warm Cache)]
     S -->|"Verbatim Excerpts & Verification Receipts"| L
     P -.->|"Privacy-safe metrics only"| LG[(usage.jsonl)]
 ```
@@ -136,7 +153,7 @@ opencode-fusion report
 opencode-fusion report --json
 ```
 
-> **Tip:** Point `FUSION_CONFIG=/path/to/custom-fusion.json` to load a custom model pair or rate profile. Run `opencode models --standalone` to list available model IDs on your machine.
+> **Tip:** Point `FUSION_CONFIG=/path/to/custom-fusion.json` to load a custom model pair (such as `claude-agent/fable#high` + `venice/deepseek-v4-1-flash-1017#max` or `opencode-go/deepseek-v4.1-flash#max`). Run `opencode models --standalone` to list available model IDs on your machine.
 
 ---
 
@@ -147,8 +164,8 @@ Configured via [fusion-subscription.json](fusion-subscription.json) (`mode: "sub
 
 - **Lead owns the outcome** and retains all normal tools — no forced handoffs or rigid quotas.
 - **Warm reuse across phases:** The lead can dispatch work synchronously (`background: false`) or asynchronously (`background: true`) and steer/resume the same warm sidekick session. OpenCode's native completion wake avoids paid polling.
+- **Cross-provider sidekicks:** Swap `sidekick` to `venice/deepseek-v4-1-flash-1017#max` or `opencode-go/deepseek-v4.1-flash#max` for `-57.1%` API / `-50.4%` subsidized savings.
 - **Guardrails:** Pins the configured sidekick model and child identity across restarts, serializes concurrent dispatches, blocks nested subagent loops, detects duplicate briefs, and respects explicit English opt-outs.
-- **Host integration (`buildMarker`):** For hosts that always select `Build` (e.g., T3 Code), set an explicit `root` and unique `buildMarker` (≥ 12 chars) to activate Fusion scoped strictly to sessions containing that marker. When T3 Code orchestration instructions are detected, Fusion appends a concise boundary note so native sidekick dispatches stay cleanly separated from outer orchestrator limits.
 
 ### 2. Economy Mode (default)
 Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opus-5-5` lead + `venice/claude-haiku-5-5` sidekick, `minSavings: 0.25`):
@@ -166,7 +183,7 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
 | `mode` | `"economy"` | `"economy"` (cost-gated delegation) or `"subscription"` (adaptive warm sidekick). |
 | `root` | inherited | Primary lead `provider/model[#variant]`. Inherits host `Build` model if omitted. |
 | `sidekick` | *required* | Sidekick `provider/model[#variant]`. Legacy `worker` alias is also supported. |
-| `buildMarker` | `undefined` | Optional scoped `Build` activation marker (≥ 12 chars; requires `subscription` mode + explicit `root`). |
+| `buildMarker` | `undefined` | Optional scoped `Build` activation marker for hosts like T3 Code (≥ 12 chars; requires `subscription` mode + explicit `root`). |
 | `minSavings` | `0.25` | *Economy mode only.* Minimum fractional projected savings (`0`–`1`) required to delegate. |
 | `ttlMs` | `300000` | Estimated cache lifetime in ms for planning (`3600000` for 1h prompt caches). Does not change provider TTL. |
 | `workerStepMs` | `8000` | Estimated duration per sidekick step in ms for cold-review projections. |
@@ -174,8 +191,9 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
 | `ledger` | `true` | Set to `false` to disable local usage telemetry in `usage.jsonl`. |
 
 <details>
-<summary><strong>Example <code>fusion-subscription.json</code></strong></summary>
+<summary><strong>Example profiles (Claude Ultra &amp; Venice DeepSeek)</strong></summary>
 
+#### Claude Ultra Plan (`fusion-subscription.json`)
 ```json
 {
   "plugins": [
@@ -189,6 +207,28 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
         "rates": {
           "claude-agent/fable": { "input": 8, "output": 40, "read": 0.2, "write": 16 },
           "claude-agent/opus": { "input": 4, "output": 20, "read": 0.2, "write": 8 }
+        }
+      }
+    }
+  ],
+  "default_agent": "fusion"
+}
+```
+
+#### Fable Lead + DeepSeek v4.1 Flash Max Sidekick (Venice API)
+```json
+{
+  "plugins": [
+    {
+      "package": "./dist",
+      "options": {
+        "mode": "subscription",
+        "root": "claude-agent/fable#high",
+        "sidekick": "venice/deepseek-v4-1-flash-1017#max",
+        "ttlMs": 3600000,
+        "rates": {
+          "claude-agent/fable": { "input": 8, "output": 40, "read": 0.2, "write": 16 },
+          "venice/deepseek-v4-1-flash-1017": { "input": 0.3, "output": 1.2, "read": 0.0075, "write": 0.3 }
         }
       }
     }
@@ -228,8 +268,6 @@ npm test        # Unit tests (cache, guidance, ledger, policy, state)
 npm run build   # Bundle dist/index.js via esbuild
 npm run smoke   # Full CLI smoke test against an isolated loopback mock provider
 ```
-
-The smoke suite exercises direct writes, rejected small delegations, sidekick delegation, stable serialized root context, late tool discovery (compaction-window freezing), sidekick session persistence across CLI restarts, same-turn steering, automatic completion wake, scoped `Build` activation, and ledger accounting.
 
 ---
 
