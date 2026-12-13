@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 382" width="900" height="382" role="img" aria-labelledby="title desc">
+  <title id="title">OpenCode Fusion v0.1 (alpha) Benchmark: API and Claude Ultra Plan Savings</title>
+  <desc id="desc">Comparison of Solo Fable 5.2 high versus OpenCode Fusion v0.1 alpha showing 62.1% lower Fable API usage, 12.8% lower combined API cost, and 39.7% lower Claude Ultra Plan subscription cost at 24/25 quality parity.</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e4e4e7; stroke-width: 1; }
+      .divider { stroke: #e4e4e7; stroke-width: 1; }
+      .track { fill: #f4f4f5; stroke: #e4e4e7; stroke-width: 1; }
+      .bar-fable { fill: #4f46e5; }
+      .bar-opus { fill: #059669; }
+      .pill-bg { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1; }
+      .pill-text { fill: #047857; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; }
+      .kicker { fill: #52525b; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+      .subtitle { fill: #71717a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
+      .panel-title { fill: #18181b; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; }
+      .row-label { fill: #27272a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 500; }
+      .row-val { fill: #09090b; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 600; }
+      .row-delta { fill: #059669; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 600; }
+      .bar-text { fill: #ffffff; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; }
+      .bar-text-sm { fill: #ffffff; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+      .caption { fill: #52525b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; }
+      .legend { fill: #52525b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; }
+      .kpi-val { fill: #09090b; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 700; }
+      .kpi-accent { fill: #059669; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 700; }
+      .kpi-label { fill: #71717a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; }
+    </style>
+  </defs>
+
+  <!-- Card background -->
+  <rect class="bg" x="0.5" y="0.5" width="899" height="381" rx="14" />
+
+  <!-- Header -->
+  <text class="kicker" x="28" y="34">OPENCODE FUSION v0.1 (ALPHA) · BENCHMARK</text>
+  <text class="subtitle" x="28" y="53">Rustiz keyset pagination &amp; filtering (SQLite, REST, MCP, CLI, docs) · 25 acceptance checks</text>
+
+  <!-- Legend -->
+  <circle cx="634" cy="39" r="4.5" class="bar-fable" />
+  <text class="legend" x="644" y="43">Fable 5.2 (lead)</text>
+  <circle cx="754" cy="39" r="4.5" class="bar-opus" />
+  <text class="legend" x="764" y="43">Opus 5.5 (sidekick)</text>
+
+  <line class="divider" x1="28" y1="70" x2="872" y2="70" />
+  <line class="divider" x1="450" y1="86" x2="450" y2="294" />
+
+  <!-- LEFT PANEL: API-Equivalent Cost -->
+  <text class="panel-title" x="28" y="102">API-EQUIVALENT COST / TASK</text>
+  <rect class="pill-bg" x="288" y="86" width="138" height="22" rx="11" />
+  <text class="pill-text" x="357" y="101" text-anchor="middle">-62.1% Fable API</text>
+
+  <!-- Left Row 1: Solo Fable -->
+  <text class="row-label" x="28" y="136">Solo Fable 5.2 (high)</text>
+  <text class="row-val" x="426" y="136" text-anchor="end">$11.38</text>
+  <rect class="track" x="28" y="145" width="398" height="28" rx="6" />
+  <rect class="bar-fable" x="28" y="145" width="398" height="28" rx="6" />
+  <text class="bar-text" x="40" y="163">Fable $11.38 · 56 reqs · 97.55% cache hit</text>
+
+  <!-- Left Row 2: Fusion v0.1 -->
+  <text class="row-label" x="28" y="203">Fusion v0.1 (alpha)</text>
+  <text class="row-val" x="358" y="203" text-anchor="end">$9.93</text>
+  <text class="row-delta" x="426" y="203" text-anchor="end">(-12.8%)</text>
+  <rect class="track" x="28" y="212" width="398" height="28" rx="6" />
+  <rect class="bar-fable" x="28" y="212" width="151" height="28" rx="6" />
+  <rect class="bar-opus" x="181" y="212" width="196" height="28" rx="6" />
+  <text class="bar-text" x="103" y="230" text-anchor="middle">Fable $4.31</text>
+  <text class="bar-text-sm" x="279" y="230" text-anchor="middle">Opus $5.61 (54 reqs)</text>
+
+  <text class="caption" x="28" y="264">Lead calls: 56 → 15 (-73.2%) · 2.64× Fable cap headroom</text>
+  <text class="caption" x="28" y="282">Warm sidekick cache hit: 97.14% · 0 cache invalidations</text>
+
+  <!-- RIGHT PANEL: Claude Ultra Plan Subscription -->
+  <text class="panel-title" x="474" y="102">CLAUDE ULTRA PLAN COST / TASK</text>
+  <rect class="pill-bg" x="740" y="86" width="132" height="22" rx="11" />
+  <text class="pill-text" x="806" y="101" text-anchor="middle">-39.7% Sub Cost</text>
+
+  <!-- Right Row 1: Solo Fable -->
+  <text class="row-label" x="474" y="136">Solo Fable 5.2 (high)</text>
+  <text class="row-val" x="872" y="136" text-anchor="end">$0.455</text>
+  <rect class="track" x="474" y="145" width="398" height="28" rx="6" />
+  <rect class="bar-fable" x="474" y="145" width="398" height="28" rx="6" />
+  <text class="bar-text" x="486" y="163">Fable $0.455 · ~439 tasks per $200</text>
+
+  <!-- Right Row 2: Fusion v0.1 -->
+  <text class="row-label" x="474" y="203">Fusion v0.1 (alpha)</text>
+  <text class="row-val" x="804" y="203" text-anchor="end">$0.275</text>
+  <text class="row-delta" x="872" y="203" text-anchor="end">(-39.7%)</text>
+  <rect class="track" x="474" y="212" width="398" height="28" rx="6" />
+  <rect class="bar-fable" x="474" y="212" width="151" height="28" rx="6" />
+  <rect class="bar-opus" x="627" y="212" width="89" height="28" rx="6" />
+  <text class="bar-text" x="549" y="230" text-anchor="middle">Fable $0.173</text>
+  <text class="bar-text-sm" x="671" y="230" text-anchor="middle">$0.102</text>
+  <text class="row-delta" x="794" y="230" text-anchor="middle">saved $0.181 / task</text>
+
+  <text class="caption" x="474" y="264">Throughput: ~439 → ~728 tasks per $200 (1.66×)</text>
+  <text class="caption" x="474" y="282">Subsidy rates: Fable ~25× API · Opus ~55× API (2.2× ratio)</text>
+
+  <!-- Bottom KPI Strip -->
+  <line class="divider" x1="28" y1="306" x2="872" y2="306" />
+
+  <text class="kpi-accent" x="28" y="340">-62.1%</text>
+  <text class="kpi-label" x="28" y="359">Fable API Usage ($11.38 → $4.31)</text>
+
+  <text class="kpi-accent" x="248" y="340">-39.7%</text>
+  <text class="kpi-label" x="248" y="359">Claude Ultra Plan Cost / Task</text>
+
+  <text class="kpi-val" x="474" y="340">1.66×</text>
+  <text class="kpi-label" x="474" y="359">Total Throughput (~728 / $200)</text>
+
+  <text class="kpi-val" x="690" y="340">24 / 25</text>
+  <text class="kpi-label" x="690" y="359">Quality Parity · 23m 26s Wall Time</text>
+</svg>

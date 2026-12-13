@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH= cd -- "$(dirname -- "$(realpath "$0")")/.." && pwd -P)
+if [ "${1:-}" = "--subscription" ]; then
+  shift
+  FUSION_CONFIG="$project/fusion-subscription.json"
+fi
+export OPENCODE_CONFIG="${FUSION_CONFIG:-$project/fusion.json}"
+case "${1:-}" in
+  report)
+    shift
+    usage="${XDG_STATE_HOME:-$HOME/.local/state}/opencode-fusion/usage.jsonl"
+    if [ ! -f "$usage" ]; then
+      printf '%s\n' "No Fusion usage recorded yet."
+      exit 0
+    fi
+    exec node "$project/scripts/report.mjs" "$usage" "$@" ;;
+  replay) shift; exec node "$project/scripts/replay.mjs" "$@" ;;
+  run) shift; exec opencode run --standalone --agent fusion "$@" ;;
+  agents) exec opencode debug agents --standalone ;;
+  *) exec opencode --standalone "$@" ;;
+esac

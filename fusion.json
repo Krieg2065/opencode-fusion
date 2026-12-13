@@ -1,0 +1,14 @@
+{
+  "plugins": [
+    {
+      "package": "./dist",
+      "options": {
+        "root": "venice/claude-opus-5-5",
+        "worker": "venice/claude-haiku-5-5",
+        "minSavings": 0.25,
+        "ttlMs": 300000
+      }
+    }
+  ],
+  "default_agent": "fusion"
+}

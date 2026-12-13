@@ -1,0 +1,18 @@
+{
+  "plugins": [
+    {
+      "package": "./dist",
+      "options": {
+        "mode": "subscription",
+        "root": "claude-agent/fable#medium",
+        "sidekick": "claude-agent/opus#medium",
+        "ttlMs": 3600000,
+        "rates": {
+          "claude-agent/fable": { "input": 8, "output": 40, "read": 0.2, "write": 16 },
+          "claude-agent/opus": { "input": 4, "output": 20, "read": 0.2, "write": 8 }
+        }
+      }
+    }
+  ],
+  "default_agent": "fusion"
+}

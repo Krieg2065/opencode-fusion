@@ -1,0 +1,28 @@
+{
+  "name": "opencode-fusion",
+  "version": "0.1.0",
+  "description": "Cache-preserving multi-model delegation plugin for OpenCode",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Krieg2065/opencode-fusion.git"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=dist/index.js",
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "verify": "npm run check && npm test && npm run smoke"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.27.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.0"
+  }
+}
