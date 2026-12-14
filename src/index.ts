@@ -27,6 +27,9 @@ export default Plugin.define({
   id: 'opencode-fusion',
   async setup(ctx) {
     const cfg = config(ctx.options)
+    const agentName = cfg.agent
+    const workerKey = (id: string) =>
+      agentName === 'fusion' ? keyFor(id) : 'worker/' + agentName + '/' + digest(id)
     const adaptive = cfg.mode === 'subscription'
     // Some hosts (including T3) select Build themselves. Scoped attachments never
     // replace Build or register a new agent. Both the root model and marker must match.
@@ -81,18 +84,18 @@ export default Plugin.define({
     if (!attached)
       await ctx.agent.transform((editor) => {
         const build = editor.get('build')
-        if (!build || editor.get('fusion')) return
+        if (!build || editor.get(agentName)) return
         registered = true
-        editor.update('fusion', (agent) => {
+        editor.update(agentName, (agent) => {
           // Preserve the host's configured edit/shell and subagent permissions.
           agent.permissions = structuredClone(build.permissions)
           agent.request = structuredClone(build.request)
           agent.steps = build.steps
           agent.system = build.system
           agent.mode = 'primary'
-          agent.description = adaptive
-            ? 'Adaptive coding with a sidekick agent'
-            : 'Cost-gated delegation to a sidekick agent'
+          agent.description =
+            cfg.description ??
+            (adaptive ? 'Adaptive coding with a sidekick agent' : 'Cost-gated delegation to a sidekick agent')
           agent.model = cfg.root ? Model.Ref.parse(cfg.root) : build.model
         })
       })
@@ -145,10 +148,10 @@ export default Plugin.define({
             if (parent.child !== id) continue
             parent.child = undefined
             parent.lostChild = true
-            await ctx.storage.remove(keyFor(parentID)).catch(warn)
+            await ctx.storage.remove(workerKey(parentID)).catch(warn)
           }
           if (deleted) await ctx.storage.remove(sizeKey(id, deleted.model)).catch(warn)
-          if (deleted?.role === 'root') await ctx.storage.remove(keyFor(id)).catch(warn)
+          if (deleted?.role === 'root') await ctx.storage.remove(workerKey(id)).catch(warn)
           drop(id)
           continue
         }
@@ -209,7 +212,7 @@ export default Plugin.define({
             event.messages.some(
               (m) => m.role === 'user' && JSON.stringify(m.content).includes(cfg.buildMarker!),
             ))
-        : event.agent === 'fusion'
+        : event.agent === agentName
       if (!root && previous?.role !== 'worker') {
         if (sessions.has(id)) drop(id)
         return
@@ -254,7 +257,7 @@ export default Plugin.define({
         if (!session.restored) {
           session.restored = true
           await restoreSize(id, session)
-          const saved = await ctx.storage.get(keyFor(id)).catch(() => undefined)
+          const saved = await ctx.storage.get(workerKey(id)).catch(() => undefined)
           if (typeof saved === 'string') {
             const child = await ctx.session.get({ sessionID: saved }).catch(() => undefined)
             if (
@@ -267,7 +270,7 @@ export default Plugin.define({
               await restoreSize(saved, track(saved, cfg.worker, 'worker'))
             } else if (adaptive) {
               session.lostChild = true
-              await ctx.storage.remove(keyFor(id)).catch(warn)
+              await ctx.storage.remove(workerKey(id)).catch(warn)
             }
           }
         }
@@ -293,7 +296,7 @@ export default Plugin.define({
       if (!registered || event.tool !== 'subagent') return
       if (sessions.get(event.sessionID)?.role === 'worker') throw denied('nested sidekick agent')
       const root = sessions.get(event.sessionID)
-      if (attached ? event.agent !== 'build' || root?.role !== 'root' : event.agent !== 'fusion') return
+      if (attached ? event.agent !== 'build' || root?.role !== 'root' : event.agent !== agentName) return
       if (!root || root.role !== 'root') throw denied('missing root')
       if (root.pending)
         throw new Error('A sidekick agent call is in flight. Wait for its result before steering it.')
@@ -353,7 +356,7 @@ export default Plugin.define({
         if (root.child) {
           drop(root.child)
           root.child = undefined
-          await ctx.storage.remove(keyFor(event.sessionID)).catch(warn)
+          await ctx.storage.remove(workerKey(event.sessionID)).catch(warn)
         }
         return
       }
@@ -367,7 +370,7 @@ export default Plugin.define({
       ) {
         root.child = id
         track(id, cfg.worker, 'worker')
-        await ctx.storage.set(keyFor(event.sessionID), id).catch(warn)
+        await ctx.storage.set(workerKey(event.sessionID), id).catch(warn)
       }
     })
     return async () => {

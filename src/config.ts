@@ -2,7 +2,11 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Rates } from './policy.ts'
 
+const RESERVED_AGENTS = new Set(['build', 'plan', 'general', 'explore', 'summary', 'title'])
+
 export interface Config {
+  agent: string
+  description?: string
   mode: 'economy' | 'subscription'
   buildMarker?: string
   worker: string
@@ -25,6 +29,14 @@ export function config(input: Record<string, unknown>): Config {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max)
       throw new Error(`Fusion expects a number between ${min} and ${max}`)
     return value
+  }
+  const agent = input.agent === undefined ? 'fusion' : input.agent
+  if (typeof agent !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(agent) || RESERVED_AGENTS.has(agent)) {
+    throw new Error('Fusion expects a lowercase agent id (a-z, 0-9, hyphens) that is not a built-in agent')
+  }
+  const description = input.description === undefined ? undefined : input.description
+  if (description !== undefined && (typeof description !== 'string' || !description.trim())) {
+    throw new Error('Fusion expects a non-empty description string')
   }
   if (input.sidekick !== undefined && input.worker !== undefined && input.sidekick !== input.worker)
     throw new Error('Specify one sidekick model')
@@ -51,6 +63,8 @@ export function config(input: Record<string, unknown>): Config {
   }
   const state = process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state')
   return {
+    agent,
+    description: description?.trim(),
     mode,
     buildMarker,
     worker: model(input.sidekick ?? input.worker),

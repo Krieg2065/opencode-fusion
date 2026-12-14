@@ -188,6 +188,8 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
 
 | Option | Default | Description |
 | --- | --- | --- |
+| `agent` | `"fusion"` | Primary OpenCode agent ID to register (lowercase `a-z`, `0-9`, hyphens; e.g. `"fusion-fable"`, `"fusion-astra"`). Lets you expose multiple Fusion profiles in OpenCode (`Tab` in TUI or `--agent <id>`). |
+| `description` | auto | Optional custom description shown in OpenCode's agent picker. |
 | `mode` | `"economy"` | `"economy"` (cost-gated delegation) or `"subscription"` (adaptive warm sidekick). |
 | `root` | inherited | Primary lead `provider/model[#variant]`. Inherits host `Build` model if omitted. |
 | `sidekick` | *required* | Sidekick `provider/model[#variant]`. Legacy `worker` alias is also supported. |

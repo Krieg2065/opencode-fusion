@@ -115,4 +115,13 @@ test('subscription mode leaves routing to the lead for expensive, unpriced and s
   }
   assert.throws(() => config({ worker, mode: 'other' }))
   assert.throws(() => config({ worker, mode: 'subscription', buildMarker: 'too short' }))
+  assert.equal(config({ worker }).agent, 'fusion')
+  assert.equal(config({ worker, agent: 'fusion-astra', description: 'Astra + Terra' }).agent, 'fusion-astra')
+  assert.equal(
+    config({ worker, agent: 'fusion-astra', description: '  Astra + Terra  ' }).description,
+    'Astra + Terra',
+  )
+  assert.throws(() => config({ worker, agent: 'build' }))
+  assert.throws(() => config({ worker, agent: 'Bad Name' }))
+  assert.throws(() => config({ worker, description: '   ' }))
 })
