@@ -7,6 +7,8 @@ const RESERVED_AGENTS = new Set(['build', 'plan', 'general', 'explore', 'summary
 export interface Config {
   agent: string
   description?: string
+  pickerId?: string
+  pickerName?: string
   mode: 'economy' | 'subscription'
   buildMarker?: string
   worker: string
@@ -38,6 +40,17 @@ export function config(input: Record<string, unknown>): Config {
   if (description !== undefined && (typeof description !== 'string' || !description.trim())) {
     throw new Error('Fusion expects a non-empty description string')
   }
+  const pickerId = input.pickerId === undefined ? undefined : input.pickerId
+  if (
+    pickerId !== undefined &&
+    (!input.root || typeof pickerId !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(pickerId))
+  ) {
+    throw new Error('Fusion pickerId requires a root model and a lowercase model id')
+  }
+  const pickerName = input.pickerName === undefined ? undefined : input.pickerName
+  if (pickerName !== undefined && (typeof pickerName !== 'string' || !pickerName.trim())) {
+    throw new Error('Fusion expects a non-empty pickerName string')
+  }
   if (input.sidekick !== undefined && input.worker !== undefined && input.sidekick !== input.worker)
     throw new Error('Specify one sidekick model')
   const mode = input.mode ?? 'economy'
@@ -65,6 +78,8 @@ export function config(input: Record<string, unknown>): Config {
   return {
     agent,
     description: description?.trim(),
+    pickerId,
+    pickerName: pickerName?.trim(),
     mode,
     buildMarker,
     worker: model(input.sidekick ?? input.worker),

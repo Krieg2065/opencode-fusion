@@ -47,6 +47,7 @@ const barrier = new Promise((resolve) => {
   releaseWorker = resolve
 })
 let writeFilePath
+let parallelSubagent = false
 const server = createServer(async (req, res) => {
   let body = ''
   for await (const x of req) body += x
@@ -120,11 +121,30 @@ const server = createServer(async (req, res) => {
       },
     }) +
     '\n\n'
+  const toolCalls =
+    parallelSubagent && delegate
+      ? [
+          tool,
+          {
+            ...tool,
+            index: 1,
+            id: 'call_' + request + '_dup',
+            function: {
+              ...tool.function,
+              arguments: JSON.stringify({
+                description: 'Parallel conflicting call',
+                prompt: 'Second parallel brief in the same turn\n' + context,
+                agent: 'general',
+              }),
+            },
+          },
+        ]
+      : [tool]
   res.writeHead(200, { 'content-type': 'text/event-stream' })
   res.end(
     chunk(
       delegate || write
-        ? { role: 'assistant', tool_calls: [tool] }
+        ? { role: 'assistant', tool_calls: toolCalls }
         : { role: 'assistant', content: b.model === 'worker' ? report : 'Done' },
     ) +
       chunk({}, delegate || write ? 'tool_calls' : 'stop') +
@@ -141,7 +161,7 @@ const env = {
   MOCK_KEY: 'dummy',
   FUSION_CONFIG: join(home, 'profile.json'),
 }
-async function run(prompt, delegate = false, sessionID) {
+async function run(prompt, delegate = false, sessionID, modelOverride) {
   requestWorker = delegate
   step = 0
   const start = calls.length
@@ -150,6 +170,7 @@ async function run(prompt, delegate = false, sessionID) {
     [
       'run',
       ...(scoped ? ['--standalone', '--agent', 'build'] : []),
+      ...(modelOverride ? ['--model', modelOverride] : []),
       '--format',
       'json',
       '--title',
@@ -236,16 +257,21 @@ try {
   assert.match(JSON.stringify(rejected.calls[1].messages), /Fusion kept/)
   writeFilePath = 'WORKER.md'
   const big = await run('Migrate all 50 files in src to the new API and run tests', true)
-  assert.deepEqual(
-    big.calls.map((c) => c.model),
-    ['root', 'worker', 'worker', 'root'],
-    JSON.stringify(big.calls.at(-1)?.messages.at(-1)),
+  const subagentSchema = big.calls[0].tools.find((t) => t.function.name === 'subagent')?.function
+    .parameters
+  const supportsBackground = Boolean(subagentSchema?.properties?.background)
+  const bigRoots = big.calls.filter((c) => c.model === 'root')
+  const bigWorkers = big.calls.filter((c) => c.model === 'worker')
+  assert.equal(bigWorkers.length, 2, JSON.stringify(big.calls.map((c) => c.model)))
+  assert.ok(
+    bigRoots.length === (supportsBackground ? 2 : 3),
+    JSON.stringify(big.calls.map((c) => c.model)),
   )
   assert.equal(await readFile(join(cwd, writeFilePath), 'utf8'), '# Fusion Test\n')
   writeFilePath = undefined
-  checkHandoff(big, 'tool')
-  for (const [i, t] of big.calls[0].tools.entries()) {
-    const next = big.calls[3].tools[i]
+  checkHandoff(big, supportsBackground ? 'tool' : 'user')
+  for (const [i, t] of bigRoots[0].tools.entries()) {
+    const next = bigRoots.at(-1).tools[i]
     if (JSON.stringify(t) !== JSON.stringify(next)) {
       console.error('Tool changed', t.function.name, next?.function.name)
       const a = JSON.stringify(t),
@@ -255,25 +281,25 @@ try {
     }
   }
   assert.ok(
-    !big.calls[0].tools.some((t) => t.function.name === 'websearch'),
+    !bigRoots[0].tools.some((t) => t.function.name === 'websearch'),
     'discovery fixture must precede Fusion',
   )
-  assert.deepEqual(big.calls[0].tools, big.calls[3].tools)
-  assert.deepEqual(big.calls[1].tools, big.calls[2].tools)
-  assert.deepEqual(big.calls[0].messages, big.calls[3].messages.slice(0, big.calls[0].messages.length))
+  assert.deepEqual(bigRoots[0].tools, bigRoots.at(-1).tools)
+  assert.deepEqual(bigWorkers[0].tools, bigWorkers[1].tools)
+  assert.deepEqual(
+    bigRoots[0].messages,
+    bigRoots.at(-1).messages.slice(0, bigRoots[0].messages.length),
+  )
   assert.ok(big.id, big.stdout.slice(0, 800))
   const resume = await run(
     'Convert all 60 remaining files to the same API and update all tests',
     true,
     big.id,
   )
-  assert.deepEqual(
-    resume.calls.map((c) => c.model),
-    ['root', 'worker', 'root'],
-    JSON.stringify(resume.calls.at(-1)?.messages.at(-1)),
-  )
+  const resumeWorkers = resume.calls.filter((c) => c.model === 'worker')
+  assert.equal(resumeWorkers.length, 1, JSON.stringify(resume.calls.map((c) => c.model)))
   assert.ok(
-    resume.calls[1].messages.length > big.calls[1].messages.length,
+    resumeWorkers[0].messages.length > bigWorkers[0].messages.length,
     'worker context must persist across standalone CLI runs',
   )
   const log = await readFile(join(home, 'state/opencode-fusion/usage.jsonl'), 'utf8')
@@ -316,7 +342,9 @@ try {
   )
   assert.match(JSON.stringify(roots[0].tools), /Lead quota is much scarcer/)
   assert.ok(
-    overlap && JSON.stringify(roots[1].messages).includes('background'),
+    overlap &&
+      (JSON.stringify(roots[1].messages).includes('background') ||
+        JSON.stringify(roots[1].messages).includes('running')),
     'background launch must return before worker finishes',
   )
   assert.ok(workers.length >= 2, JSON.stringify(trial.calls.map((c) => c.model)))
@@ -332,20 +360,33 @@ try {
   assert.equal(new Set(extra.filter((r) => r.role === 'worker').map((r) => r.session)).size, 1)
   assert.deepEqual(
     extra.filter((r) => r.kind === 'decision').map((r) => [r.dispatch, r.resume]),
-    [
-      ['background', false],
-      ['foreground', true],
-      ['foreground', true],
-    ],
+    supportsBackground
+      ? [
+          ['background', false],
+          ['foreground', true],
+          ['foreground', true],
+        ]
+      : [
+          ['background', false],
+          ['background', true],
+          ['background', true],
+        ],
   )
   assert.equal(extra.filter((r) => r.kind === 'usage').length, trial.calls.length)
   scoped = true
   profile.plugins[1].options.buildMarker = 'scoped-build-fixture'
   await writeFile(env.FUSION_CONFIG, JSON.stringify(profile))
+  parallelSubagent = true
   const independent = await run('Explore this project. scoped-build-fixture', true)
+  parallelSubagent = false
   checkHandoff(independent, 'user')
   const leads = independent.calls.filter((c) => c.model === 'root')
   assert.ok(independent.calls.some((c) => c.model === 'worker'))
+  assert.match(
+    JSON.stringify(leads.at(-1).messages),
+    /A sidekick agent call is in flight|Only one sidekick agent call per assistant turn/,
+    'parallel subagent calls in the same assistant step must be blocked',
+  )
   assert.match(
     JSON.stringify(leads.at(-1).messages),
     /state=.{0,3}completed/,
@@ -353,12 +394,22 @@ try {
   )
   foreground = true
   const exploration = await run('Map the listing code. scoped-build-fixture', true)
-  checkHandoff(exploration, 'tool')
+  checkHandoff(exploration, supportsBackground ? 'tool' : 'user')
   const optedOut = await run('Implement the change without any delegation. scoped-build-fixture', true)
   assert.ok(optedOut.calls.every((c) => c.model === 'root'))
   assert.match(JSON.stringify(optedOut.calls.at(-1).messages), /opt-out/)
   const unrelated = await run('Unrelated task')
   assert.ok(!JSON.stringify(unrelated.calls[0].tools).includes('sidekick agent'))
+  // Virtual picker model: selecting mock/fusion-root directly on Build attaches Fusion with zero marker.
+  delete profile.plugins[1].options.buildMarker
+  profile.plugins[1].options.pickerId = 'fusion-root'
+  profile.plugins[1].options.pickerName = 'Fusion: Mock Root + Worker'
+  await writeFile(env.FUSION_CONFIG, JSON.stringify(profile))
+  const picked = await run('Map the listing code directly via picker', true, undefined, 'mock/fusion-root')
+  assert.ok(picked.calls.some((c) => c.model === 'root'), 'picker model must resolve to mock/root')
+  assert.ok(picked.calls.some((c) => c.model === 'worker'), 'picker model must attach Fusion sidekick')
+  checkHandoff(picked, supportsBackground ? 'tool' : 'user')
+  console.log('Virtual picker model resolved to root and attached Fusion on Build without a marker.')
   console.log('Scoped Build delivered full foreground and background reports.')
   console.log('Adaptive background launch, steering and same-session resumption passed.')
   console.log(

@@ -2,7 +2,7 @@ import { Model, Plugin } from '@opencode/plugin'
 import { PrefixTracker } from './cache.ts'
 import { config, modelName, ratesFor, type Cost } from './config.ts'
 import { price, record, type Entry } from './ledger.ts'
-import { digest, route, Session } from './state.ts'
+import { digest, hasBackgroundParam, isCompletionNotice, route, Session } from './state.ts'
 import {
   applyGuidance,
   guideDiscovery,
@@ -36,11 +36,14 @@ export default Plugin.define({
     const attached = !!cfg.buildMarker
     const costs = new Map<string, readonly Cost[]>()
     const sessions = new Map<string, Session>()
+    const virtualSessions = new Set<string>()
     const tracker = new PrefixTracker()
     const controller = new AbortController()
     const writes = new Set<Promise<void>>()
     let warned = false
-    let registered = attached
+    const rootRef = cfg.root ? Model.Ref.parse(cfg.root) : undefined
+    const pickerId = cfg.pickerId
+    let registered = attached || Boolean(pickerId && rootRef)
     function warn() {
       if (!warned)
         console.warn('Fusion telemetry is incomplete. Check your ledger path and plugin compatibility.')
@@ -61,6 +64,7 @@ export default Plugin.define({
     }
     function drop(id: string) {
       sessions.delete(id)
+      virtualSessions.delete(id)
       tracker.reset(id)
     }
     function track(id: string, model: string, role: 'worker' | 'root') {
@@ -81,6 +85,38 @@ export default Plugin.define({
         if (model.enabled) costs.set(model.providerID + '/' + model.id, model.cost)
       }
     }
+    if (pickerId && rootRef) {
+      await ctx.model.transform((editor) => {
+        const base = editor.get(rootRef.providerID, rootRef.id)
+        if (!base || editor.get(rootRef.providerID, pickerId)) return
+        const clone = structuredClone(base)
+        editor.update(rootRef.providerID, pickerId, (m) => {
+          Object.assign(m, clone, {
+            id: pickerId,
+            name: cfg.pickerName ?? cfg.description ?? pickerId,
+            enabled: true,
+            status: 'active',
+          })
+        })
+      })
+      await ctx.session.hook('experimental.model.resolve', (event) => {
+        if (event.model.providerID === rootRef.providerID && event.model.id === pickerId) {
+          if (event.kind === 'primary') virtualSessions.add(event.sessionID)
+          const variant =
+            event.model.variant && event.model.variant !== 'default'
+              ? event.model.variant
+              : rootRef.variant
+          event.model = {
+            providerID: rootRef.providerID,
+            id: rootRef.id,
+            ...(variant ? { variant } : {}),
+          }
+        } else if (event.kind === 'primary') {
+          virtualSessions.delete(event.sessionID)
+        }
+      })
+    }
+
     if (!attached)
       await ctx.agent.transform((editor) => {
         const build = editor.get('build')
@@ -111,6 +147,11 @@ export default Plugin.define({
       const session = sessions.get(sessionID)
       if (session?.total)
         await ctx.storage.set(sizeKey(sessionID, session.model), session.total).catch(warn)
+      if (session?.role === 'worker') {
+        for (const parent of sessions.values()) {
+          if (parent.child === sessionID) parent.busy = false
+        }
+      }
     })
 
     // Listen to normalized host usage rather than intercepting provider streams.
@@ -136,7 +177,7 @@ export default Plugin.define({
             agent === 'general' &&
             model &&
             modelName(model) === cfg.worker &&
-            (parent.pending || parent.child === id)
+            (parent.pending || parent.busy || parent.child === id)
           ) {
             track(id, cfg.worker, 'worker')
           }
@@ -147,6 +188,7 @@ export default Plugin.define({
           for (const [parentID, parent] of sessions) {
             if (parent.child !== id) continue
             parent.child = undefined
+            parent.busy = false
             parent.lostChild = true
             await ctx.storage.remove(workerKey(parentID)).catch(warn)
           }
@@ -202,32 +244,34 @@ export default Plugin.define({
       if (!previous && event.agent === 'general' && model === cfg.worker) {
         const child = await ctx.session.get({ sessionID: id }).catch(() => undefined)
         const owner = child?.parentID && sessions.get(child.parentID)
-        if (owner && owner.role === 'root' && (owner.pending || owner.child === id))
+        if (owner && owner.role === 'root' && (owner.pending || owner.busy || owner.child === id))
           previous = track(id, model, 'worker')
       }
-      const root = attached
-        ? event.agent === 'build' &&
-          model === cfg.root &&
-          (previous?.role === 'root' ||
-            event.messages.some(
-              (m) => m.role === 'user' && JSON.stringify(m.content).includes(cfg.buildMarker!),
-            ))
-        : event.agent === agentName
+      const viaPicker = virtualSessions.has(id) && event.agent !== 'general'
+      const root = viaPicker
+        ? true
+        : attached
+          ? event.agent === 'build' &&
+            model === cfg.root &&
+            (previous?.role === 'root' ||
+              event.messages.some(
+                (m) => m.role === 'user' && JSON.stringify(m.content).includes(cfg.buildMarker!),
+              ))
+          : event.agent === agentName
       if (!root && previous?.role !== 'worker') {
         if (sessions.has(id)) drop(id)
         return
       }
       const session = track(id, model, root ? 'root' : 'worker')
+      if (root) {
+        session.dispatchedInStep = false
+        const latestUser = event.messages.findLast((m) => m.role === 'user')
+        if (latestUser && isCompletionNotice(latestUser.content)) session.busy = false
+      }
       const last = event.messages.findLast((m) => {
         if (m.role !== 'user') return false
         // Native completion notices must not override a user's delegation opt-out.
-        const first =
-          typeof m.content === 'string'
-            ? m.content
-            : m.content[0]?.type === 'text'
-              ? m.content[0].text
-              : ''
-        return !first.trimStart().startsWith('<subagent ')
+        return !isCompletionNotice(m.content)
       })
       if (last && last.role === 'user') {
         const text =
@@ -249,11 +293,13 @@ export default Plugin.define({
           hasT3Orchestration(event) ? baseGuidance + '\n\n' + t3Boundary : baseGuidance,
         )
         if (adaptive) guideDiscovery(event.tools)
-        if (event.tools.subagent)
+        if (event.tools.subagent) {
+          session.subagentHasBackground = hasBackgroundParam(event.tools.subagent.input)
           event.tools.subagent = {
             ...event.tools.subagent,
             description: adaptive ? subscriptionTool : toolDescription,
           }
+        }
         if (!session.restored) {
           session.restored = true
           await restoreSize(id, session)
@@ -296,10 +342,19 @@ export default Plugin.define({
       if (!registered || event.tool !== 'subagent') return
       if (sessions.get(event.sessionID)?.role === 'worker') throw denied('nested sidekick agent')
       const root = sessions.get(event.sessionID)
-      if (attached ? event.agent !== 'build' || root?.role !== 'root' : event.agent !== agentName) return
+      const viaPicker = virtualSessions.has(event.sessionID) && event.agent !== 'general'
+      if (
+        !viaPicker &&
+        (attached ? event.agent !== 'build' || root?.role !== 'root' : event.agent !== agentName)
+      )
+        return
       if (!root || root.role !== 'root') throw denied('missing root')
       if (root.pending)
         throw new Error('A sidekick agent call is in flight. Wait for its result before steering it.')
+      if (root.dispatchedInStep)
+        throw new Error(
+          'Only one sidekick agent call per assistant turn. Wait for its result or steer it on a later turn.',
+        )
       if (!adaptive && root.attempted) throw denied('one sidekick agent call per turn')
       if (adaptive && root.lostChild) {
         root.lostChild = false
@@ -319,7 +374,9 @@ export default Plugin.define({
       const brief = digest(input.prompt.trim())
       if (adaptive && root.lastBrief === brief)
         throw new Error('Duplicate brief. Use new evidence or a different approach.')
-      const background = adaptive && input.background === true
+      // OpenCode >= 2.5 removed the `background` param; subagent calls always run in the background.
+      const supportsBackground = root.subagentHasBackground === true
+      const background = supportsBackground ? adaptive && input.background === true : true
       const worker = root.child ? sessions.get(root.child) : undefined
       const decision = route(cfg, costs, root, worker, Date.now())
       const { allow, reason, stayUSD, delegateUSD } = decision
@@ -335,12 +392,13 @@ export default Plugin.define({
       })
       if (!allow) throw denied(reason)
       root.lastBrief = brief
+      root.dispatchedInStep = true
       root.pending = event.id
       // Never accept a model-supplied sessionID or alternative provider.
       event.input = {
         agent: 'general',
         description: input.description,
-        background,
+        ...(supportsBackground ? { background } : {}),
         prompt: input.prompt,
         ...(root.child ? { sessionID: root.child } : { model: cfg.worker }),
       }
@@ -351,16 +409,22 @@ export default Plugin.define({
       if (root?.pending !== event.id) return
       if (event.status === 'error') {
         root.pending = undefined
+        root.dispatchedInStep = false
         // A failed attempt to steer a live worker must not silently fork a second one.
         if (adaptive) return
         if (root.child) {
           drop(root.child)
           root.child = undefined
+          root.busy = false
           await ctx.storage.remove(workerKey(event.sessionID)).catch(warn)
         }
         return
       }
       const id = event.result.metadata?.sessionID
+      const asyncLaunch =
+        root.subagentHasBackground === false ||
+        event.result.metadata?.status === 'running' ||
+        event.result.metadata?.state === 'running'
       root.pending = undefined
       if (
         typeof id === 'string' &&
@@ -369,6 +433,7 @@ export default Plugin.define({
         (!root.child || root.child === id)
       ) {
         root.child = id
+        if (asyncLaunch) root.busy = true
         track(id, cfg.worker, 'worker')
         await ctx.storage.set(workerKey(event.sessionID), id).catch(warn)
       }

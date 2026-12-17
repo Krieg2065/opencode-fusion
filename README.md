@@ -7,7 +7,7 @@
 Keep your frontier lead focused on architecture, invariants, and hard logic — while a warm, persistent sidekick handles exploration, boilerplate, tests, docs, and verification loops.
 
 [![Version](https://img.shields.io/badge/version-v0.1.0--alpha-6366f1?style=flat-square)](https://github.com/Krieg2065/opencode-fusion)
-[![OpenCode](https://img.shields.io/badge/OpenCode-2.2.7-18181b?style=flat-square)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-2.2.7%2B_/_2.5-18181b?style=flat-square)](https://opencode.ai)
 [![T3 Code](https://img.shields.io/badge/T3_Code-Compatible-059669?style=flat-square)](#t3-code-compatibility)
 [![Node](https://img.shields.io/badge/Node-22%2B-0284c7?style=flat-square)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=flat-square)](LICENSE)
@@ -84,7 +84,8 @@ Evaluated on the same end-to-end production task — opt-in keyset pagination & 
 **OpenCode Fusion is fully compatible with [T3 Code](https://t3.codes) and does not conflict with T3's orchestration tools.**
 
 - **Zero orchestration conflict:** When Fusion detects T3 Code's `## T3 Code orchestration` prompt block, it automatically injects a concise boundary note clarifying that Fusion's native `subagent` sidekick is an internal token-efficiency layer — completely separate from (and exempt from) T3's `delegate_task`, `t3_thread_launch`, `run_in_background: false`, fresh-delegate, and child-agent limits.
-- **Scoped `Build` integration:** Because T3 Code drives OpenCode's `Build` agent directly, Fusion supports `buildMarker` scoped activation (requires `mode: "subscription"` + explicit `root` + a unique ≥ 12-char marker) so it activates cleanly on matching sessions without replacing `Build` or interfering with unrelated threads.
+- **First-class model picker support (`pickerId` / `pickerName`):** Registers virtual Fusion models inside the root provider via `ctx.model.transform` + `experimental.model.resolve` so hosts like T3 Code and OpenCode's model picker can select a Fusion profile directly on `Build` with zero prompt markers (honoring explicit variant overrides and surviving restarts).
+- **Scoped `Build` integration (`buildMarker`):** Also supports prompt-marker scoped activation (requires `mode: "subscription"` + explicit `root` + a unique ≥ 12-char marker) for attaching Fusion to an existing plain `Build` thread without replacing `Build`.
 - **Proven in live T3 Code worktrees:** Both `v0.1` benchmarks above ran inside isolated T3 Code worktree threads with T3 orchestration active — `0` tool conflicts and `0` prompt-cache invalidations.
 
 ---
@@ -121,7 +122,7 @@ flowchart LR
 
 ### Prerequisites
 - **Node.js** `22+` (verified on Node 26)
-- **OpenCode** `2.2.7` installed and configured with your provider credentials
+- **OpenCode** `2.2.7+` (verified through `2.5.1`) installed and configured with your provider credentials
 
 ### Install & Build
 
@@ -190,6 +191,8 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
 | --- | --- | --- |
 | `agent` | `"fusion"` | Primary OpenCode agent ID to register (lowercase `a-z`, `0-9`, hyphens; e.g. `"fusion-fable"`, `"fusion-astra"`). Lets you expose multiple Fusion profiles in OpenCode (`Tab` in TUI or `--agent <id>`). |
 | `description` | auto | Optional custom description shown in OpenCode's agent picker. |
+| `pickerId` | `undefined` | Optional virtual model ID registered on the `root` provider (e.g. `"fusion-fable"` → `claude-agent/fusion-fable`) via `model.transform` + `experimental.model.resolve`. Allows selecting Fusion directly in OpenCode and T3 Code model pickers with zero markers. Requires `root`. |
+| `pickerName` | auto | Optional display label for the virtual picker model (e.g. `"Fusion: Fable 5.2 + DeepSeek"`). Defaults to `description` or `pickerId`. |
 | `mode` | `"economy"` | `"economy"` (cost-gated delegation) or `"subscription"` (adaptive warm sidekick). |
 | `root` | inherited | Primary lead `provider/model[#variant]`. Inherits host `Build` model if omitted. |
 | `sidekick` | *required* | Sidekick `provider/model[#variant]`. Legacy `worker` alias is also supported. |
@@ -263,7 +266,7 @@ Configured via [fusion.json](fusion.json) (`mode: "economy"`, `venice/claude-opu
 
 ## Development & Verification
 
-Run the full typecheck, unit test suite (50 tests), bundle build, and live loopback OpenCode CLI smoke test:
+Run the full typecheck, unit test suite (51 tests), bundle build, and live loopback OpenCode CLI smoke test:
 
 ```sh
 npm ci

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { config, ratesFor } from '../src/config.ts'
-import { route, Session } from '../src/state.ts'
+import { hasBackgroundParam, isCompletionNotice, route, Session } from '../src/state.ts'
 
 const rates = {
   'provider/root': { input: 4, output: 20, read: 0.2, write: 5 },
@@ -124,4 +124,41 @@ test('subscription mode leaves routing to the lead for expensive, unpriced and s
   assert.throws(() => config({ worker, agent: 'build' }))
   assert.throws(() => config({ worker, agent: 'Bad Name' }))
   assert.throws(() => config({ worker, description: '   ' }))
+  assert.equal(
+    config({ worker, root: 'provider/root#high', pickerId: 'fusion-root', pickerName: '  Fusion Root  ' })
+      .pickerName,
+    'Fusion Root',
+  )
+  assert.throws(() => config({ worker, pickerId: 'fusion-root' }))
+  assert.throws(() => config({ worker, root: 'provider/root', pickerId: 'Bad/ID' }))
+  assert.throws(() => config({ worker, root: 'provider/root', pickerId: 'fusion-root', pickerName: '  ' }))
+})
+
+test('OpenCode 2.5 completion notices and subagent schema detection', () => {
+  assert.equal(isCompletionNotice('<subagent id="1">done</subagent>'), true)
+  assert.equal(
+    isCompletionNotice('<background-result kind="subagent" sessionID="ses_1" state="completed">ok</background-result>'),
+    true,
+  )
+  assert.equal(
+    isCompletionNotice([{ type: 'text', text: '  <background-result kind="subagent">ok</background-result>' }]),
+    true,
+  )
+  assert.equal(isCompletionNotice('Do not delegate this'), false)
+  assert.equal(isCompletionNotice([{ type: 'text', text: 'Fix a bug' }]), false)
+
+  assert.equal(
+    hasBackgroundParam({ type: 'object', properties: { prompt: { type: 'string' }, background: { type: 'boolean' } } }),
+    true,
+  )
+  assert.equal(
+    hasBackgroundParam({ type: 'object', properties: { prompt: { type: 'string' }, agent: { type: 'string' } } }),
+    false,
+  )
+  assert.equal(hasBackgroundParam(undefined), false)
+
+  const s = new Session('provider/root', 'root')
+  assert.equal(s.busy, false)
+  assert.equal(s.dispatchedInStep, false)
+  assert.equal(s.subagentHasBackground, undefined)
 })

@@ -6,6 +6,25 @@ import type { Usage } from './ledger.ts'
 
 export const digest = (id: string) => createHash('sha256').update(id).digest('hex').slice(0, 32)
 
+/** Returns true when a user-role message is a host subagent completion notice rather than user input. */
+export function isCompletionNotice(content: unknown): boolean {
+  const first =
+    typeof content === 'string'
+      ? content
+      : Array.isArray(content) && content[0]?.type === 'text' && typeof content[0].text === 'string'
+        ? content[0].text
+        : ''
+  const trimmed = first.trimStart()
+  return trimmed.startsWith('<subagent ') || trimmed.startsWith('<background-result ')
+}
+
+/** Checks whether the host's subagent JSON schema still declares an explicit `background` boolean field. */
+export function hasBackgroundParam(schema: unknown): boolean {
+  if (!schema || typeof schema !== 'object') return false
+  const props = (schema as { properties?: unknown }).properties
+  return Boolean(props && typeof props === 'object' && 'background' in props)
+}
+
 export class Session {
   model: string
   role: 'root' | 'worker'
@@ -18,6 +37,12 @@ export class Session {
   tools = new WindowTools()
   child?: string
   pending?: string
+  /** True while an async background sidekick run is active for this root. */
+  busy = false
+  /** Prevents multiple subagent tool calls in the same assistant step. */
+  dispatchedInStep = false
+  /** Whether the host's `subagent` tool schema accepts a `background` argument (false on OpenCode >= 2.5). */
+  subagentHasBackground?: boolean
   // Background dispatch returns before the child finishes. Subsequent calls steer it.
   lastBrief?: string
   lostChild = false
